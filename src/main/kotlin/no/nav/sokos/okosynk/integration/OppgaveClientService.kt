@@ -2,6 +2,8 @@ package no.nav.sokos.okosynk.integration
 
 import java.util.UUID
 
+import kotlinx.serialization.json.JsonPrimitive
+
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
@@ -31,6 +33,7 @@ import no.nav.sokos.okosynk.security.AccessTokenClient
 const val TEMA_OKONOMI_KODE = "OKO"
 const val ENHET_ID_FOR_ANDRE_EKSTERNE = "9999"
 private const val STATUSKATEGORI_AAPEN = "AAPEN"
+private const val MAX_ERROR_BODY_LOG_LENGTH = 4096
 private val logger: KLogger = KotlinLogging.logger {}
 
 class OppgaveClientService(
@@ -90,7 +93,14 @@ class OppgaveClientService(
                     setBody(request)
                 }
 
-            response.status.isSuccess() || throw OppgaveException("Feil ved opprettelse av oppgave. Status: ${response.status}, XCorrelationId: $correlationId")
+            if (!response.status.isSuccess()) {
+                val errorBody = response.bodyAsText()
+                logger.error(marker = TEAM_LOGS_MARKER) {
+                    "Feil ved opprettelse av oppgave. Status: ${response.status}, XCorrelationId: $correlationId, " +
+                        "responseBody: ${JsonPrimitive(errorBody.take(MAX_ERROR_BODY_LOG_LENGTH))}, truncated: ${errorBody.length > MAX_ERROR_BODY_LOG_LENGTH}"
+                }
+                throw OppgaveException("Feil ved opprettelse av oppgave. Status: ${response.status}, XCorrelationId: $correlationId")
+            }
             response.body<Oppgave>()
         }.fold(
             onSuccess = { response -> response.also { logger.info(marker = TEAM_LOGS_MARKER) { "XCorrelationId: $correlationId - Opprett oppgave response: $response" } } },
