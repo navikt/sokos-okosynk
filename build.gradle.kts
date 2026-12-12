@@ -12,7 +12,7 @@ plugins {
     id("com.expediagroup.graphql") version "11.1.0"
     id("org.jlleitschuh.gradle.ktlint") version "14.2.0"
     id("org.jetbrains.kotlinx.kover") version "0.9.11"
-    id("org.openapi.generator") version "7.27.0"
+    id("org.openapi.generator") version "7.28.0"
 
     application
 }
@@ -36,7 +36,7 @@ val kotestVersion = "6.2.7"
 val kotlinxSerializationVersion = "1.13.0"
 val cronUtilsVersion = "9.2.1"
 
-val mockOAuth2ServerVersion = "7.0.1"
+val mockOAuth2ServerVersion = "7.0.2"
 val mockkVersion = "1.14.12"
 val wiremockVersion = "3.13.2"
 val testcontainersVersion = "2.0.5"
