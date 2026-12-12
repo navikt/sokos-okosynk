@@ -23,7 +23,7 @@ repositories {
     mavenCentral()
 }
 
-val ktorVersion = "3.6.1"
+val ktorVersion = "3.6.2"
 val jschVersion = "2.28.8"
 val logbackVersion = "1.6.8"
 val logstashVersion = "9.0"
