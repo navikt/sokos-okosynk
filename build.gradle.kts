@@ -12,7 +12,7 @@ plugins {
     id("com.expediagroup.graphql") version "11.1.0"
     id("org.jlleitschuh.gradle.ktlint") version "14.2.0"
     id("org.jetbrains.kotlinx.kover") version "0.9.11"
-    id("org.openapi.generator") version "7.27.0"
+    id("org.openapi.generator") version "7.28.0"
 
     application
 }
@@ -24,11 +24,11 @@ repositories {
 }
 
 val ktorVersion = "3.6.1"
-val jschVersion = "2.28.8"
+val jschVersion = "2.28.9"
 val logbackVersion = "1.6.8"
 val logstashVersion = "9.0"
 val micrometerVersion = "1.18.0"
-val graphqlClientVersion = "11.0.0"
+val graphqlClientVersion = "11.1.0"
 
 val kotlinLoggingVersion = "3.0.5"
 val natpryceVersion = "1.6.10.0"
@@ -37,7 +37,7 @@ val kotlinxSerializationVersion = "1.13.0"
 val cronUtilsVersion = "9.2.1"
 
 val mockOAuth2ServerVersion = "7.0.1"
-val mockkVersion = "1.14.12"
+val mockkVersion = "1.14.13"
 val wiremockVersion = "3.13.2"
 val testcontainersVersion = "2.0.5"
 val opentelemetryVersion = "1.68.0"
@@ -99,7 +99,7 @@ dependencies {
     testImplementation("org.wiremock:wiremock:$wiremockVersion")
 
     // Sårbarheter
-    implementation(platform("io.netty:netty-bom:4.2.21.Final")) {
+    implementation(platform("io.netty:netty-bom:4.2.22.Final")) {
         because("Align Netty modules on a patched release")
     }
 
