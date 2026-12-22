@@ -1,7 +1,7 @@
 ---
 name: gradle-sarbarheter
 description: Fiks åpne Dependabot-varsler og kontroller om eksisterende sikkerhetsconstraints fortsatt trengs i Gradle/Kotlin-prosjekter. Bruk ved «Fiks sårbarheter», «fiks Dependabot-varsler», «sjekk constraints» og «fjern overflødige constraints». Gjør bare nødvendige endringer knyttet til varsler eller eksisterende constraints. Ikke utfør en generell sårbarhetsskanning. Kjør relevante tester og bygg ved endringer, uten rapportgodkjenning først. La endringene være ustaget, uten commit eller push.
-compatibility: Krever Gradle Wrapper, riktig JDK og gh med tilgang til repoet. jq brukes til å lese JSON-rapporter.
+compatibility: Krever Gradle Wrapper, riktig JDK og gh med tilgang til repoet. Hvis cplt blokkerer Gradle, kjører utvikleren Gradle utenfor cplt. jq brukes til å lese JSON-rapporter.
 metadata:
   domain: platform
   tags: gradle kotlin vulnerabilities dependabot constraints bom
@@ -35,6 +35,15 @@ En tom Dependabot-liste er ikke bevis for at alle avhengigheter er uten sårbarh
 - Bruk repoets `./gradlew` og JDK. Lag hjelpefiler og JSON-rapporter i agentens sesjonsmappe, ikke i prosjektet. Finn `scripts/dependency-audit.init.gradle` relativt til denne SKILL.md, ikke via en brukerspesifikk sti.
 - Les hvilke byggoppgaver som formaterer kode, installerer Git hooks eller har andre sideeffekter før du kjører dem. Ikke tillat at en avhengighetsoppgave overskriver brukerens arbeid.
 
+### Når cplt blokkerer Gradle
+
+Hvis Gradle allerede er kjent blokkert, eller cplt avviser en kjøring, skal agenten ikke prøve andre flagg eller endre sandbox-policyen. Ved avslag, oppgi kommandoen og feilmeldingen. Fortsett med lesing av byggfiler og GitHub-oppslag der det er mulig. Utvikleren kjører Gradle i sin egen terminal utenfor cplt, og agenten analyserer resultatene og gjør eventuelle rettinger.
+
+1. Gi neste ferdig utfylte kommando. Oppgi absolutt sti til Gradle-roten (repoets rot i dette repoet), init-scriptet og en unik rapportfil per kjøring i en godkjent sesjonsmappe som begge kan bruke. Fyll inn aktuelle konfigurasjoner og Maven-koordinater. Be utvikleren melde om kommandoen lyktes. Les rapporten fra stien du oppga. Ikke be om tokens eller komplette feillogger som kan inneholde secrets.
+2. Be først om inventaret i steg 3. Bruk det til å velge konfigurasjoner for referansegrafen, og bruk samme konfigurasjoner i forsøkene i steg 5. Sammenlign rapporter fra samme checkout, commit og relevante lokale endringer, bortsett fra endringen du prøver. Be om nye rapporter hvis kildetilstanden har endret seg.
+3. Fortsett først når den nødvendige kommandoen har lyktes og rapporten er tilgjengelig og gyldig. For grafen skal `requestedConfigurations` samsvare med bestillingen, `selectedComponents` dekke hver bestilte konfigurasjon og `unresolvedFailures` være tom. Ved et forsøk uten constraint skal `removedConstraints` vise de forventede deklarasjonene. Behold regelen og rapporter «ikke kontrollert» hvis beviset mangler. En tom varselliste erstatter ikke grafen eller advisory-oppslagene.
+4. Ved endringer, gi utvikleren kommandoene for endelig graf og relevante oppgaver i steg 6. For oppgaver uten JSON-rapport, be om status per kommando og et kort, renset feilutdrag hvis noe feiler. Behold status «delvis verifisert» eller «blokkert» til de nødvendige resultatene foreligger.
+
 ## 2. Hent sårbarhetsdata
 
 Bruk `gh` med eksisterende innlogging. Ikke skriv ut token eller andre secrets. Kommandoene nedenfor har plassholdere: erstatt dem med verifiserte verdier og bruk lokale kommandoregler, inkludert `rtk` der det kreves.
@@ -62,6 +71,14 @@ gh api --method GET --paginate --slurp /advisories \
 Bruk faktisk Gradle-gruppe, artefakt og valgt versjon. API-et skal evaluere versjonen; ikke bruk tekstsortering, generisk SemVer eller en hjemmelaget Maven-versjonssammenligner. Hent advisory-detaljer ved behov. Skill trukne advisories fra aktive, og behandle manglende eller tvetydige versjonsgrenser som uavklart.
 
 En vellykket tom respons betyr «ingen treff i den sjekkede kilden», ikke «pakken er sikker». Oppgi kildedekningen. Ikke utvid oppdraget med en separat Nais/TPT- eller image-/SBOM-kontroll uten at brukeren ber om det. Ikke påstå at lokal branch beskriver deployet image uten image-/SBOM-bevis. Ikke legg til en skanner eller en ny avhengighet.
+
+### Når cplt blokkerer GitHub Advisory Database
+
+Oppgi kommandoen og feilmeldingen. Ikke prøv samme oppslag via en annen kommando i cplt eller endre sandbox-policyen. For offentlige oppslag i `/advisories` kan utvikleren kjøre kommandoen over i sin egen terminal utenfor cplt. Dette erstatter ikke repoets Dependabot-varselliste og skal ikke brukes til å omgå tilgangsavslag til den.
+
+1. Gi én ferdig kommando per Maven-koordinat og versjon. Bruk `--paginate --slurp` og en unik, absolutt JSON-sti i en godkjent sesjonsmappe som begge kan bruke. Be utvikleren melde om kommandoen lyktes. Ikke be om tokens eller komplette feillogger.
+2. Les rapporten fra stien du oppga. Kontroller at kommandoen lyktes, at rapporten inneholder gyldig, paginert JSON for oppslaget, og registrer tidspunktet. Skill aktive og trukne advisories. En manglende eller ufullstendig rapport, eller et tilgangsavslag, betyr «ikke kontrollert».
+3. Fortsett med uavhengige kontroller mens du venter. Behold sikkerhetsregler som mangler nødvendige oppslag, og ikke rapporter en retting som verifisert før oppslagene foreligger.
 
 ## 3. Beregn faktisk avhengighetstre
 
