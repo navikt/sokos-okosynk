@@ -36,7 +36,7 @@ val kotestVersion = "6.3.0"
 val kotlinxSerializationVersion = "1.13.0"
 val cronUtilsVersion = "9.2.1"
 
-val mockOAuth2ServerVersion = "7.0.1"
+val mockOAuth2ServerVersion = "8.1.0"
 val mockkVersion = "1.14.13"
 val wiremockVersion = "3.13.3"
 val testcontainersVersion = "2.0.5"
