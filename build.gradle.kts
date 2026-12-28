@@ -25,22 +25,22 @@ repositories {
 
 val ktorVersion = "3.6.3"
 val jschVersion = "2.28.9"
-val logbackVersion = "1.6.8"
+val logbackVersion = "1.6.10"
 val logstashVersion = "9.0"
-val micrometerVersion = "1.18.0"
+val micrometerVersion = "1.18.1"
 val graphqlClientVersion = "11.1.0"
 
 val kotlinLoggingVersion = "3.0.5"
 val natpryceVersion = "1.6.10.0"
-val kotestVersion = "6.2.7"
+val kotestVersion = "6.3.0"
 val kotlinxSerializationVersion = "1.13.0"
 val cronUtilsVersion = "9.2.1"
 
 val mockOAuth2ServerVersion = "7.0.1"
 val mockkVersion = "1.14.13"
-val wiremockVersion = "3.13.2"
+val wiremockVersion = "3.13.3"
 val testcontainersVersion = "2.0.5"
-val opentelemetryVersion = "1.69.0"
+val opentelemetryVersion = "1.69.1"
 
 dependencies {
 
